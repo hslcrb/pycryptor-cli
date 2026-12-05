@@ -1,4 +1,4 @@
-# PyCryptor — Integrated development history
+# PyCryptor · Integrated development history
 
 ## ko
 ### E01 · 모바일 개발에서 CLI로
