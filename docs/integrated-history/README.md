@@ -1,4 +1,4 @@
-# Integrated history — development and verification log
+# Integrated history · development and verification log
 
 ## Scope and evidence
 
