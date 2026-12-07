@@ -14,17 +14,17 @@
 </h1>
 
 <p align="center">
-  <strong>터미널에서 만나는 강력한 암호화</strong><br>
+  <strong>터미널에서 텍스트·파일 암복호화와 Base64 변환</strong><br>
   <sub>Fernet · AES-256-CBC · Base64 | 한/영 이중 언어 지원</sub>
 </p>
 
 <p align="center">
-  <a href="#-설치">설치</a> •
-  <a href="#-전체-명령어-레퍼런스">명령어</a> •
-  <a href="#-알고리즘">알고리즘</a> •
-  <a href="#-아키텍처-erd">아키텍처</a> •
-  <a href="#-사용-예시">예시</a> •
-  <a href="#-기여">기여</a>
+  <a href="#installation">설치</a> •
+  <a href="#commands">명령어</a> •
+  <a href="#algorithms">알고리즘</a> •
+  <a href="#architecture">아키텍처</a> •
+  <a href="#examples">예시</a> •
+  <a href="#contributing">기여</a>
 </p>
 
 ---
@@ -34,19 +34,23 @@
 **PyCryptor**는 터미널 환경에서 바로 사용할 수 있는 텍스트/파일 암복호화 CLI 도구입니다.
 
 > **🛠 개발 환경:** Android **Termux**의 **Ubuntu (proot-distro)** 세션에서 **[opencode](https://opencode.ai)** AI 에이전트와 협업하여 개발되었습니다.  
-> 모바일 환경에서도 충분히 강력한 보안 도구를 만들 수 있다는 것을 증명합니다.
+> 이 개발 환경 기록은 도구의 보안 인증이나 운영 검증을 뜻하지 않습니다.
+
+[한·영·일 통합 개발기](docs/integrated-history/history.md)에는 구현과 실제 수행한 검사의 범위가 있습니다. 기존 조사에서 11개 검사 중 8개가 통과했고 비밀번호 누락의 종료 코드, 기존 출력 파일 보존, 키의 콘솔 비노출 3개가 실패했습니다. 이번 README 점검에서 이를 고치거나 보안 시험을 다시 실행한 것은 아닙니다.
 
 ### ✨ 핵심 특징
 
 | 특징 | 설명 |
 |------|------|
-| 🔑 **3가지 암호화 알고리즘** | Fernet (대칭키), AES-256-CBC (비밀번호), Base64 |
+| 🔑 **암호화 2종과 인코딩** | Fernet, 비밀번호 기반 AES-256-CBC, Base64 변환 |
 | 📁 **파일 & 텍스트** | 파일 암복호화 + 텍스트 인라인 암복호화 |
 | 🌐 **한/영 이중 언어** | `--lang ko` / `--lang en` 실시간 전환 |
-| 🔐 **보안 키 관리** | 키 파일 자동 생성, `chmod 600` 권한 설정 |
+| 🔐 **키 파일 관리** | 키 파일 생성과 POSIX 권한 설정. 콘솔 출력의 키 노출은 기존 검증에서 남은 문제 |
 | ⚡ **경량 CLI** | 클릭 기반, 설치 후 즉시 사용 |
 
 ---
+
+<a id="installation"></a>
 
 ## 🚀 설치 | Installation
 
@@ -75,6 +79,8 @@ click >= 8.1
 ```
 
 ---
+
+<a id="commands"></a>
 
 ## 📋 전체 명령어 레퍼런스 | Full Command Reference
 
@@ -161,15 +167,21 @@ pycryptor algos
 
 ---
 
+<a id="algorithms"></a>
+
 ## 🔐 지원 알고리즘 | Supported Algorithms
 
-| 알고리즘 | 타입 | 키/비밀번호 | 보안 수준 | 용도 |
-|----------|------|------------|-----------|------|
-| **Fernet** | 대칭키 (HMAC-SHA256) | 키 파일 (44자) | ⭐⭐⭐⭐ | 안전한 일반 사용 |
-| **AES-256-CBC** | 대칭키 (PBKDF2) | 비밀번호 + Salt | ⭐⭐⭐⭐⭐ | 고보안 파일 암호화 |
-| **Base64** | 인코딩 | 없음 | ⭐ | 데이터 변환 (암호화 아님) |
+| 처리 방식 | 입력 | 현재 구현의 범위 |
+| --- | --- | --- |
+| **Fernet** | 키 파일 | `cryptography.fernet.Fernet`을 사용한 인증 암호화. 도구 전체의 키 관리·출력 정책 검증과는 별개 |
+| **AES-256-CBC** | 비밀번호 + Salt | PBKDF2로 키를 유도하며 별도의 인증 태그/MAC가 없는 CBC 구현. 암호문의 무결성을 검증하는 인증 암호화가 아님 |
+| **Base64** | 키 없음 | 인코딩·디코딩이며 비밀을 보호하는 암호화가 아님 |
+
+구현은 [crypto.py](pycryptor/crypto.py), 관찰된 실패와 남은 검증은 [통합 개발기](docs/integrated-history/history.md)에서 확인합니다. 알고리즘에 별점을 매겨 도구의 보안성을 보증하지 않습니다.
 
 ---
+
+<a id="architecture"></a>
 
 ## 🏗 아키텍처 (ERD) | Architecture
 
@@ -295,6 +307,8 @@ flowchart LR
 
 ---
 
+<a id="examples"></a>
+
 ## 💡 사용 예시 | Usage Examples
 
 ### 예시 1: 문서 보호
@@ -409,6 +423,8 @@ pycryptor-cli/
 ```
 
 ---
+
+<a id="contributing"></a>
 
 ## 🤝 기여 | Contributing
 
